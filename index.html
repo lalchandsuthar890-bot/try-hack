@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alpha Live App</title>
+  <title>VIP Panel</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #050507;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #f8fafc;
     }
 
@@ -26,7 +27,7 @@
     }
 
     /* ============================================================
-       FULLSCREEN STARTUP BOOT SCREEN (Opens FIRST on link load)
+       FULLSCREEN STARTUP BOOT SCREEN (Runs once on link open)
        ============================================================ */
     #boot-overlay {
       position: fixed;
@@ -37,6 +38,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #boot-overlay.done {
@@ -98,13 +100,7 @@
     }
     .boot-h { text-align: center; font-size: 16px; font-weight: 900; letter-spacing: 1.5px; color: #f5b942; }
     .boot-sub { text-align: center; font-size: 9.5px; color: #94a3b8; letter-spacing: 1px; margin: 3px 0 12px; }
-
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      margin-bottom: 10px;
-    }
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
     .s-box {
       border: 1px solid rgba(245, 185, 66, 0.25);
       background: rgba(245, 185, 66, 0.05);
@@ -114,7 +110,6 @@
     }
     .s-box span { display: block; font-size: 7.5px; color: #94a3b8; }
     .s-box b { font-size: 10px; color: #f5b942; }
-
     .terminal {
       background: #040406;
       border: 1px solid rgba(245, 185, 66, 0.28);
@@ -128,48 +123,16 @@
       margin-bottom: 10px;
     }
     .terminal .ok { color: #f5b942; }
+    .prog-head { display: flex; justify-content: space-between; font-size: 9.5px; color: #f5b942; margin-bottom: 4px; }
+    .prog-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b45309, #f5b942); transition: width 0.14s linear; }
+    .steps-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .st-chip { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 5px 2px; text-align: center; font-size: 8px; color: #64748b; }
+    .st-chip.active { border-color: #f5b942; color: #f5b942; background: rgba(245, 185, 66, 0.12); }
 
-    .prog-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: #f5b942;
-      margin-bottom: 4px;
-    }
-    .prog-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-    .prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #b45309, #f5b942);
-      transition: width 0.14s linear;
-    }
-    .steps-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-    .st-chip {
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 6px;
-      padding: 5px 2px;
-      text-align: center;
-      font-size: 8px;
-      color: #64748b;
-    }
-    .st-chip.active {
-      border-color: #f5b942;
-      color: #f5b942;
-      background: rgba(245, 185, 66, 0.12);
-    }
-
-    /* DRAGGABLE FLOATING LOGO BUTTON */
+    /* ============================================================
+       DRAGGABLE FLOATING LOGO BUTTON
+       ============================================================ */
     #alpha-net-btn {
       position: fixed;
       right: 18px;
@@ -178,9 +141,9 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: #09090d;
-      border: 2px solid #f5b942;
-      box-shadow: 0 0 22px rgba(245, 185, 66, 0.45), 0 10px 24px rgba(0, 0, 0, 0.7);
+      background: #062814;
+      border: 2px solid #76ff03;
+      box-shadow: 0 0 22px rgba(118, 255, 3, 0.45), 0 10px 24px rgba(0, 0, 0, 0.7);
       cursor: grab;
       overflow: hidden;
       padding: 0;
@@ -190,89 +153,246 @@
       touch-action: none;
       user-select: none;
     }
-    #alpha-net-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
+    #alpha-net-btn img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     #alpha-net-btn:active { cursor: grabbing; transform: scale(0.92); }
     #alpha-net-btn.hide-icon { display: none !important; }
 
-    /* NORMAL DRAGGABLE POPUP (NO BOOT ANIMATION HERE) */
-    #alpha-net-pop {
+    /* ============================================================
+       GREEN VIP PANEL POPUP (Exact Screenshot Style)
+       ============================================================ */
+    #vip-panel {
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 9999;
-      width: 290px;
-      max-width: calc(100vw - 24px);
-      background: rgba(10, 10, 14, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid rgba(245, 185, 66, 0.5);
-      border-radius: 18px;
-      padding: 14px;
-      color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      width: 318px;
+      max-width: calc(100vw - 20px);
+      background: linear-gradient(180deg, #063d1e 0%, #032612 50%, #05351a 100%);
+      border: 2px solid #6ef55b;
+      border-radius: 22px;
+      padding: 14px 12px 12px;
+      box-shadow: 0 0 28px rgba(74, 222, 128, 0.4), inset 0 0 18px rgba(0, 255, 110, 0.14), 0 20px 50px rgba(0, 0, 0, 0.85);
       display: none;
-      text-align: left;
+      user-select: none;
     }
-    #alpha-net-pop.show { display: block; }
+    #vip-panel.show { display: block; }
 
-    .an-drag-bar {
+    /* Top Drag Handle & Brand */
+    .vp-drag-header {
+      cursor: grab;
+      touch-action: none;
+      text-align: center;
+      padding-bottom: 8px;
+    }
+    .vp-drag-header:active { cursor: grabbing; }
+    .vp-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #34d399, #facc15, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+    }
+    .vp-pad {
+      font-size: 20px;
+      -webkit-text-fill-color: initial;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    /* VIP PANEL Pill Row */
+    .vp-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 10px;
+    }
+    .vp-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #6ef55b);
+      border-radius: 99px;
+    }
+    .vp-line.right { background: linear-gradient(90deg, #6ef55b, transparent); }
+    .vp-pill {
+      padding: 4px 18px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #eaffea 0%, #9df79d 100%);
+      border: 1.5px solid #4ade80;
+      color: #032612;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 12px rgba(110, 245, 91, 0.5);
+    }
+
+    /* Live & Ping Bar */
+    .vp-status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
+      background: linear-gradient(180deg, #073f20 0%, #032210 100%);
+      border: 1.5px solid #4fd662;
+      border-radius: 99px;
+      padding: 6px 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      box-shadow: inset 0 1px 6px rgba(0,0,0,0.4);
+    }
+    .vp-live { color: #e2ffe5; display: flex; align-items: center; gap: 5px; }
+    .vp-live span { color: #facc15; }
+    .vp-ping { color: #e2ffe5; display: flex; align-items: center; gap: 5px; }
+    .vp-ping span { color: #facc15; }
+
+    /* Center Display Box */
+    .vp-main-box {
+      background: radial-gradient(circle at top, #084422 0%, #021c0d 100%);
+      border: 1.5px solid #5ee76c;
+      border-radius: 16px;
+      padding: 14px 12px 12px;
       margin-bottom: 12px;
-      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
     }
-    .an-title { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #f5b942; }
-    .an-close {
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.4);
-      color: #f5b942;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .an-btn {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #09090d;
-      background: linear-gradient(135deg, #f5b942, #d97706);
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .an-btn.secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f5b942;
-      border: 1px solid rgba(245, 185, 66, 0.35);
-    }
-    .an-row {
+    .vp-grid {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .an-row:last-of-type { border-bottom: none; }
-    .an-lbl { color: #94a3b8; }
-    .an-val { font-weight: 800; color: #f5b942; }
-    .an-hidden { display: none !important; }
+    .vp-result-pill {
+      flex: 1;
+      height: 68px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #169c46 0%, #0c6b2d 100%);
+      border: 2px solid #86ef74;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fef9c3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 14px rgba(134, 239, 116, 0.35), inset 0 2px 6px rgba(255,255,255,0.22);
+    }
+    .vp-result-pill.small {
+      background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
+      border-color: #5eead4;
+    }
+
+    /* Rotating Dashed Ring + 3D Ball */
+    .vp-ball-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vp-ball-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(134, 239, 116, 0.75);
+      animation: spinRing 8s linear infinite;
+    }
+    .vp-ball {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #ff8585 0%, #ef4444 45%, #991b1b 100%);
+      border: 3px solid #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), inset 0 -4px 8px rgba(0,0,0,0.3);
+    }
+    .vp-ball.green-ball {
+      background: radial-gradient(circle at 30% 28%, #86efac 0%, #16a34a 48%, #14532d 100%);
+      border-color: #dcfce7;
+    }
+    .vp-ball-inner {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #dc2626;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .vp-ball.green-ball .vp-ball-inner { color: #15803d; }
+
+    /* PRD Badge */
+    .vp-prd {
+      margin: 0 auto;
+      width: fit-content;
+      padding: 5px 18px;
+      border-radius: 99px;
+      background: #021c0d;
+      border: 1.5px solid #5ee76c;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a3e635;
+      box-shadow: 0 0 8px #a3e635;
+    }
+
+    /* Bottom Buttons */
+    .vp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .vp-btn {
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #86ef74;
+      background: linear-gradient(180deg, #dcfce7 0%, #4ade80 35%, #16a34a 100%);
+      color: #052e16;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.45);
+    }
+    .vp-btn:active { transform: scale(0.96); }
+    .vp-btn .vp-arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #052e16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -280,7 +400,7 @@
   <!-- Direct Locked Website -->
   <iframe id="site-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
 
-  <!-- FULLSCREEN STARTUP BOOT ANIMATION (Runs once when site opens) -->
+  <!-- FULLSCREEN STARTUP BOOT ANIMATION (Runs once on link open) -->
   <div id="boot-overlay">
     <div class="boot-card">
       <div class="boot-top">● SECURE BOOT PROTOCOL</div>
@@ -291,22 +411,18 @@
       </div>
       <div class="boot-h">ALPHA PANEL 2.0</div>
       <div class="boot-sub">INITIALIZING SECURE INTERFACE</div>
-
       <div class="stat-strip">
         <div class="s-box"><span>CPU</span><b id="st-cpu">48%</b></div>
         <div class="s-box"><span>THREADS</span><b>12</b></div>
         <div class="s-box"><span>SIGNAL</span><b>LOCK</b></div>
         <div class="s-box"><span>CORE</span><b>BOOT</b></div>
       </div>
-
       <div class="terminal" id="boot-log"></div>
-
       <div class="prog-head">
         <span id="prog-label">INITIALIZING CORE</span>
         <span id="prog-pct">0%</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
-
       <div class="steps-row">
         <div class="st-chip" id="sc-1">01<br>SYS</div>
         <div class="st-chip" id="sc-2">02<br>CORE</div>
@@ -321,28 +437,49 @@
     <img id="btn-logo-img" alt="Logo" />
   </button>
 
-  <!-- Normal Popup (No boot animation) -->
-  <div id="alpha-net-pop">
-    <div class="an-drag-bar" id="alpha-drag-handle">
-      <span class="an-title">⋮⋮ ALPHA PANEL</span>
-      <button class="an-close" id="alpha-close-btn">×</button>
+  <!-- GREEN VIP PANEL POPUP -->
+  <div id="vip-panel">
+    <div class="vp-drag-header" id="vp-drag-handle">
+      <div class="vp-brand">
+        <span class="vp-pad">🎮</span>
+        <span id="vp-brand-text">VIVI.WIN</span>
+      </div>
     </div>
 
-    <div id="view-welcome" style="text-align:center;">
-      <img id="wel-logo-img" class="boot-logo-img" style="width:58px;height:58px;margin-bottom:8px;" alt="Logo" />
-      <div class="boot-h" style="font-size:14px;margin-bottom:4px;">SYSTEM READY</div>
-      <p style="font-size:11.5px;color:#94a3b8;line-height:1.45;margin-bottom:10px;">
-        Apna network status, ping aur speed check karne ke liye <b>Analyze Network</b> par click karo.
-      </p>
-      <button class="an-btn" id="an-analyze-btn">ANALYZE NETWORK</button>
+    <div class="vp-pill-row">
+      <div class="vp-line"></div>
+      <div class="vp-pill">VIP PANEL</div>
+      <div class="vp-line right"></div>
     </div>
 
-    <div id="view-result" class="an-hidden">
-      <div class="an-row"><span class="an-lbl">STATUS</span><span class="an-val" id="an-status">ONLINE</span></div>
-      <div class="an-row"><span class="an-lbl">NETWORK</span><span class="an-val" id="an-type">--</span></div>
-      <div class="an-row"><span class="an-lbl">PING</span><span class="an-val" id="an-ping">-- ms</span></div>
-      <div class="an-row"><span class="an-lbl">SPEED</span><span class="an-val" id="an-speed">-- Mbps</span></div>
-      <button class="an-btn secondary" id="an-reanalyze-btn">RE-ANALYZE</button>
+    <div class="vp-status-bar">
+      <div class="vp-live">📈 LIVE : <span>ACTIVE</span></div>
+      <div class="vp-ping">📶 PING : <span id="vp-ping-val">21MS</span></div>
+    </div>
+
+    <div class="vp-main-box">
+      <div class="vp-grid">
+        <div class="vp-result-pill" id="vp-result-text">BIG</div>
+        <div class="vp-ball-wrap">
+          <div class="vp-ball-ring"></div>
+          <div class="vp-ball" id="vp-ball">
+            <div class="vp-ball-inner" id="vp-ball-num">6</div>
+          </div>
+        </div>
+      </div>
+      <div class="vp-prd">
+        <span class="vp-dot"></span>
+        <span>#PRD: <span id="vp-prd-num">11026</span></span>
+      </div>
+    </div>
+
+    <div class="vp-actions">
+      <button class="vp-btn" id="vp-next-btn">
+        NEXT <span class="vp-arrow">»</span>
+      </button>
+      <button class="vp-btn" id="vp-hide-btn">
+        👁‍🗨 HIDE
+      </button>
     </div>
   </div>
 
@@ -353,17 +490,22 @@
     const TARGET_SITE = "https://abhinav-army.lovable.app/";
 
     /* =====================================================================
-     *  POPUP LOGO LINK (YAHAN DIRECT IMAGE LINK DAAL YA 'logo.jpg' UPLOAD KAR)
+     *  POPUP LOGO LINK (YAHAN SE FLOATING ICON AUR BOOT LOGO CHANGE HOGA)
      * ===================================================================== */
     const LOGO_URL = "logo.jpg";
+
+    /* =====================================================================
+     *  PANEL BRAND NAME (YAHAN SE VIVI.WIN KA NAAM CHANGE KAR SAKTA HAI)
+     * ===================================================================== */
+    const BRAND_NAME = "VIVI.WIN";
 
     (function() {
       document.getElementById("site-frame").src = TARGET_SITE;
       document.getElementById("btn-logo-img").src = LOGO_URL;
       document.getElementById("boot-logo-img").src = LOGO_URL;
-      document.getElementById("wel-logo-img").src = LOGO_URL;
+      document.getElementById("vp-brand-text").textContent = BRAND_NAME;
 
-      // 1. RUN BOOT ANIMATION IMMEDIATELY ON PAGE LOAD
+      // 1. STARTUP BOOT ANIMATION
       const bootOverlay = document.getElementById("boot-overlay");
       const bootLog = document.getElementById("boot-log");
       const progFill = document.getElementById("prog-fill");
@@ -405,34 +547,53 @@
         }
       }, 110);
 
-      // 2. NORMAL DRAGGABLE POPUP (NO BOOT ANIMATION ON TAP)
+      // 2. DRAGGABLE VIP PANEL LOGIC
       const btn = document.getElementById("alpha-net-btn");
-      const pop = document.getElementById("alpha-net-pop");
-      const dragHandle = document.getElementById("alpha-drag-handle");
-      const closeBtn = document.getElementById("alpha-close-btn");
-      const viewWelcome = document.getElementById("view-welcome");
-      const viewResult = document.getElementById("view-result");
+      const panel = document.getElementById("vip-panel");
+      const dragHandle = document.getElementById("vp-drag-handle");
+      const nextBtn = document.getElementById("vp-next-btn");
+      const hideBtn = document.getElementById("vp-hide-btn");
 
-      function openPopup() {
+      const resultText = document.getElementById("vp-result-text");
+      const ball = document.getElementById("vp-ball");
+      const ballNum = document.getElementById("vp-ball-num");
+      const prdNumEl = document.getElementById("vp-prd-num");
+      const pingValEl = document.getElementById("vp-ping-val");
+
+      let currentPrd = 11026;
+
+      function openPanel() {
         btn.classList.add("hide-icon");
-        viewWelcome.classList.remove("an-hidden");
-        viewResult.classList.add("an-hidden");
-        pop.classList.add("show");
+        panel.classList.add("show");
       }
 
-      function closePopup() {
-        pop.classList.remove("show");
+      function hidePanel() {
+        panel.classList.remove("show");
         btn.classList.remove("hide-icon");
       }
 
-      closeBtn.addEventListener("click", closePopup);
+      hideBtn.addEventListener("click", hidePanel);
+
+      nextBtn.addEventListener("click", () => {
+        currentPrd += 1;
+        const num = Math.floor(Math.random() * 10);
+        const isBig = num >= 5;
+
+        resultText.textContent = isBig ? "BIG" : "SMALL";
+        resultText.classList.toggle("small", !isBig);
+
+        ballNum.textContent = num;
+        ball.classList.toggle("green-ball", num % 2 === 1);
+
+        prdNumEl.textContent = currentPrd;
+        pingValEl.textContent = (18 + Math.floor(Math.random() * 24)) + "MS";
+      });
 
       function makeDraggable(target, handle, onTap) {
         let isDragging = false, moved = false;
         let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
         handle.addEventListener("pointerdown", (e) => {
-          if (e.target === closeBtn) return;
           isDragging = true;
           moved = false;
           const rect = target.getBoundingClientRect();
@@ -467,40 +628,8 @@
         });
       }
 
-      makeDraggable(btn, btn, openPopup);
-      makeDraggable(pop, dragHandle);
-
-      function runAnalysis() {
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        const online = navigator.onLine;
-        const statusEl = document.getElementById("an-status");
-        statusEl.textContent = online ? "ONLINE" : "OFFLINE";
-        statusEl.style.color = online ? "#f5b942" : "#ff2e4c";
-
-        if (conn) {
-          document.getElementById("an-type").textContent = (conn.effectiveType || "Unknown").toUpperCase();
-          document.getElementById("an-speed").textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
-        } else {
-          document.getElementById("an-type").textContent = "Standard";
-          document.getElementById("an-speed").textContent = "N/A";
-        }
-
-        const start = performance.now();
-        fetch(location.href, { method: "HEAD", cache: "no-store" })
-          .then(() => {
-            document.getElementById("an-ping").textContent = Math.round(performance.now() - start) + " ms";
-          })
-          .catch(() => {
-            document.getElementById("an-ping").textContent = "N/A";
-          })
-          .finally(() => {
-            viewWelcome.classList.add("an-hidden");
-            viewResult.classList.remove("an-hidden");
-          });
-      }
-
-      document.getElementById("an-analyze-btn").addEventListener("click", runAnalysis);
-      document.getElementById("an-reanalyze-btn").addEventListener("click", runAnalysis);
+      makeDraggable(btn, btn, openPanel);
+      makeDraggable(panel, dragHandle);
     })();
   </script>
 </body>
