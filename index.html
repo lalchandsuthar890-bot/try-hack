@@ -25,98 +25,48 @@
       z-index: 1;
     }
 
-    /* DRAGGABLE FLOATING LOGO BUTTON */
-    #alpha-net-btn {
+    /* ============================================================
+       FULLSCREEN STARTUP BOOT SCREEN (Opens FIRST on link load)
+       ============================================================ */
+    #boot-overlay {
       position: fixed;
-      right: 18px;
-      bottom: 28px;
-      z-index: 9998;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #09090d;
-      border: 2px solid #f5b942;
-      box-shadow: 0 0 22px rgba(245, 185, 66, 0.45), 0 10px 24px rgba(0, 0, 0, 0.7);
-      cursor: grab;
-      overflow: hidden;
-      padding: 0;
+      inset: 0;
+      z-index: 10000;
+      background: radial-gradient(circle at center, #141008 0%, #050507 70%);
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: none;
-      user-select: none;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      padding: 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    #alpha-net-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    #boot-overlay.done {
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
-    #alpha-net-btn:active { cursor: grabbing; transform: scale(0.92); }
-    #alpha-net-btn.hide-icon { display: none !important; }
-
-    /* SECURE BOOT POPUP PANEL */
-    #alpha-net-pop {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 9999;
-      width: 315px;
-      max-width: calc(100vw - 24px);
+    .boot-card {
+      width: 100%;
+      max-width: 340px;
       background: rgba(8, 8, 10, 0.96);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
       border: 1.5px solid rgba(245, 185, 66, 0.55);
       border-radius: 18px;
-      padding: 14px;
-      color: #f8fafc;
-      box-shadow: 0 0 40px rgba(245, 185, 66, 0.16), 0 24px 60px rgba(0, 0, 0, 0.88);
-      display: none;
-      text-align: left;
+      padding: 18px 16px;
+      box-shadow: 0 0 45px rgba(245, 185, 66, 0.18), 0 24px 60px rgba(0, 0, 0, 0.9);
     }
-    #alpha-net-pop.show {
-      display: block;
-      animation: popExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes popExpand {
-      from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    /* Top Drag Bar */
-    .an-drag-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-    }
-    .an-drag-bar:active { cursor: grabbing; }
-    .an-title { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #f5b942; }
-    .an-close {
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.4);
+    .boot-top {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
       color: #f5b942;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
     }
-
-    /* BOOT PROTOCOL HEADER & RING (Like Video) */
     .boot-logo-wrap {
       position: relative;
-      width: 82px;
-      height: 82px;
-      margin: 4px auto 10px;
+      width: 86px;
+      height: 86px;
+      margin: 4px auto 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,27 +89,27 @@
     }
     @keyframes spinRing { to { transform: rotate(360deg); } }
     .boot-logo-img {
-      width: 62px;
-      height: 62px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
       object-fit: cover;
-      border: 1.5px solid rgba(245, 185, 66, 0.7);
+      border: 1.5px solid rgba(245, 185, 66, 0.75);
+      background: #111;
     }
-
-    .boot-h { text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; color: #f5b942; }
-    .boot-sub { text-align: center; font-size: 9.5px; color: #94a3b8; letter-spacing: 1px; margin: 2px 0 10px; }
+    .boot-h { text-align: center; font-size: 16px; font-weight: 900; letter-spacing: 1.5px; color: #f5b942; }
+    .boot-sub { text-align: center; font-size: 9.5px; color: #94a3b8; letter-spacing: 1px; margin: 3px 0 12px; }
 
     .stat-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 10px;
     }
     .s-box {
       border: 1px solid rgba(245, 185, 66, 0.25);
       background: rgba(245, 185, 66, 0.05);
       border-radius: 6px;
-      padding: 5px 2px;
+      padding: 6px 2px;
       text-align: center;
     }
     .s-box span { display: block; font-size: 7.5px; color: #94a3b8; }
@@ -169,11 +119,11 @@
       background: #040406;
       border: 1px solid rgba(245, 185, 66, 0.28);
       border-radius: 8px;
-      padding: 8px;
-      height: 92px;
+      padding: 9px;
+      height: 98px;
       overflow: hidden;
       font-size: 9.5px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #e2e8f0;
       margin-bottom: 10px;
     }
@@ -188,7 +138,7 @@
     }
     .prog-track {
       width: 100%;
-      height: 5px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 99px;
       overflow: hidden;
@@ -198,18 +148,17 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #b45309, #f5b942);
-      transition: width 0.15s linear;
+      transition: width 0.14s linear;
     }
-
     .steps-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      gap: 5px;
     }
     .st-chip {
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 6px;
-      padding: 4px 2px;
+      padding: 5px 2px;
       text-align: center;
       font-size: 8px;
       color: #64748b;
@@ -220,7 +169,81 @@
       background: rgba(245, 185, 66, 0.12);
     }
 
-    /* MAIN PANEL AFTER BOOT */
+    /* DRAGGABLE FLOATING LOGO BUTTON */
+    #alpha-net-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 28px;
+      z-index: 9998;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #09090d;
+      border: 2px solid #f5b942;
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.45), 0 10px 24px rgba(0, 0, 0, 0.7);
+      cursor: grab;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+    #alpha-net-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    #alpha-net-btn:active { cursor: grabbing; transform: scale(0.92); }
+    #alpha-net-btn.hide-icon { display: none !important; }
+
+    /* NORMAL DRAGGABLE POPUP (NO BOOT ANIMATION HERE) */
+    #alpha-net-pop {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      width: 290px;
+      max-width: calc(100vw - 24px);
+      background: rgba(10, 10, 14, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(245, 185, 66, 0.5);
+      border-radius: 18px;
+      padding: 14px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: none;
+      text-align: left;
+    }
+    #alpha-net-pop.show { display: block; }
+
+    .an-drag-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .an-title { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #f5b942; }
+    .an-close {
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      color: #f5b942;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
     .an-btn {
       width: 100%;
       border: none;
@@ -257,20 +280,10 @@
   <!-- Direct Locked Website -->
   <iframe id="site-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
 
-  <!-- Floating Draggable Icon (Hides when popup opens) -->
-  <button id="alpha-net-btn" title="Hold to drag, Tap to open">
-    <img id="btn-logo-img" alt="Logo" />
-  </button>
-
-  <!-- Expanding Boot Popup -->
-  <div id="alpha-net-pop">
-    <div class="an-drag-bar" id="alpha-drag-handle">
-      <span class="an-title">● SECURE BOOT PROTOCOL</span>
-      <button class="an-close" id="alpha-close-btn">×</button>
-    </div>
-
-    <!-- STEP 1: VIDEO-STYLE BOOT ANIMATION -->
-    <div id="view-boot">
+  <!-- FULLSCREEN STARTUP BOOT ANIMATION (Runs once when site opens) -->
+  <div id="boot-overlay">
+    <div class="boot-card">
+      <div class="boot-top">● SECURE BOOT PROTOCOL</div>
       <div class="boot-logo-wrap">
         <div class="boot-ring"></div>
         <div class="boot-ring-2"></div>
@@ -301,21 +314,29 @@
         <div class="st-chip" id="sc-4">04<br>RDY</div>
       </div>
     </div>
+  </div>
 
-    <!-- STEP 2: WELCOME & ANALYZE -->
-    <div id="view-welcome" class="an-hidden" style="text-align:center;">
-      <div class="boot-logo-wrap" style="width:68px;height:68px;">
-        <div class="boot-ring"></div>
-        <img id="wel-logo-img" class="boot-logo-img" style="width:52px;height:52px;" alt="Logo" />
-      </div>
-      <div class="boot-h" style="margin-bottom:4px;">SYSTEM READY</div>
+  <!-- Floating Draggable Icon (Hides when popup opens) -->
+  <button id="alpha-net-btn" title="Hold to drag, Tap to open">
+    <img id="btn-logo-img" alt="Logo" />
+  </button>
+
+  <!-- Normal Popup (No boot animation) -->
+  <div id="alpha-net-pop">
+    <div class="an-drag-bar" id="alpha-drag-handle">
+      <span class="an-title">⋮⋮ ALPHA PANEL</span>
+      <button class="an-close" id="alpha-close-btn">×</button>
+    </div>
+
+    <div id="view-welcome" style="text-align:center;">
+      <img id="wel-logo-img" class="boot-logo-img" style="width:58px;height:58px;margin-bottom:8px;" alt="Logo" />
+      <div class="boot-h" style="font-size:14px;margin-bottom:4px;">SYSTEM READY</div>
       <p style="font-size:11.5px;color:#94a3b8;line-height:1.45;margin-bottom:10px;">
         Apna network status, ping aur speed check karne ke liye <b>Analyze Network</b> par click karo.
       </p>
       <button class="an-btn" id="an-analyze-btn">ANALYZE NETWORK</button>
     </div>
 
-    <!-- STEP 3: NETWORK RESULT -->
     <div id="view-result" class="an-hidden">
       <div class="an-row"><span class="an-lbl">STATUS</span><span class="an-val" id="an-status">ONLINE</span></div>
       <div class="an-row"><span class="an-lbl">NETWORK</span><span class="an-val" id="an-type">--</span></div>
@@ -327,107 +348,79 @@
 
   <script>
     /* =====================================================================
-     *  ██████╗  TARGET WEBSITE LINK (YAHAN SE WEBSITE CHANGE HOGI)
-     *  Niche TARGET_SITE ke andar apna Lovable / Netlify link daal do.
+     *  TARGET WEBSITE LINK (YAHAN SE WEBSITE CHANGE HOGI)
      * ===================================================================== */
     const TARGET_SITE = "https://abhinav-army.lovable.app/";
 
     /* =====================================================================
-     *  ██████╗  POPUP LOGO LINK (YAHAN SE LOGO CHANGE HOGA)
-     *  Repo mein 'logo.jpg' upload kar do YA niche direct image link daal do.
+     *  POPUP LOGO LINK (YAHAN DIRECT IMAGE LINK DAAL YA 'logo.jpg' UPLOAD KAR)
      * ===================================================================== */
     const LOGO_URL = "logo.jpg";
 
     (function() {
-      // Set Target Website & Logo everywhere
       document.getElementById("site-frame").src = TARGET_SITE;
       document.getElementById("btn-logo-img").src = LOGO_URL;
       document.getElementById("boot-logo-img").src = LOGO_URL;
       document.getElementById("wel-logo-img").src = LOGO_URL;
 
-      const btn = document.getElementById("alpha-net-btn");
-      const pop = document.getElementById("alpha-net-pop");
-      const dragHandle = document.getElementById("alpha-drag-handle");
-      const closeBtn = document.getElementById("alpha-close-btn");
-
-      const viewBoot = document.getElementById("view-boot");
-      const viewWelcome = document.getElementById("view-welcome");
-      const viewResult = document.getElementById("view-result");
-
+      // 1. RUN BOOT ANIMATION IMMEDIATELY ON PAGE LOAD
+      const bootOverlay = document.getElementById("boot-overlay");
       const bootLog = document.getElementById("boot-log");
       const progFill = document.getElementById("prog-fill");
       const progPct = document.getElementById("prog-pct");
       const progLabel = document.getElementById("prog-label");
       const stCpu = document.getElementById("st-cpu");
 
-      let bootTimer = null;
+      const logs = [
+        "> Initializing secure kernel...",
+        "> Loading ALPHA PANEL 2.0 modules...",
+        "> Synchronizing encrypted core...",
+        "> Verifying system integrity...",
+        "> Establishing live signal...",
+        "> ALPHA PANEL 2.0 // READY"
+      ];
 
-      function showView(v) {
-        viewBoot.classList.add("an-hidden");
-        viewWelcome.classList.add("an-hidden");
-        viewResult.classList.add("an-hidden");
-        v.classList.remove("an-hidden");
-      }
+      let pct = 0, logIdx = 0;
+      const bootTimer = setInterval(() => {
+        pct = Math.min(100, pct + 5);
+        progFill.style.width = pct + "%";
+        progPct.textContent = pct + "%";
+        stCpu.textContent = (40 + Math.floor(Math.random() * 25)) + "%";
 
-      function startBootAnimation() {
-        clearInterval(bootTimer);
-        showView(viewBoot);
-        bootLog.innerHTML = "";
-        progFill.style.width = "0%";
-        progPct.textContent = "0%";
-        ["sc-1","sc-2","sc-3","sc-4"].forEach(id => document.getElementById(id).classList.remove("active"));
+        if (pct >= 10) document.getElementById("sc-1").classList.add("active");
+        if (pct >= 35) { document.getElementById("sc-2").classList.add("active"); progLabel.textContent = "LOADING MODULES"; }
+        if (pct >= 65) { document.getElementById("sc-3").classList.add("active"); progLabel.textContent = "VERIFYING SYSTEM"; }
+        if (pct >= 95) { document.getElementById("sc-4").classList.add("active"); progLabel.textContent = "SYSTEM READY"; }
 
-        const logs = [
-          "> Initializing secure kernel...",
-          "> Loading ALPHA PANEL 2.0 modules...",
-          "> Synchronizing encrypted core...",
-          "> Verifying system integrity...",
-          "> Establishing live signal...",
-          "> ALPHA PANEL 2.0 // READY"
-        ];
+        if (logIdx < logs.length && pct >= (logIdx + 1) * 16) {
+          const line = document.createElement("div");
+          line.className = logIdx === logs.length - 1 ? "ok" : "";
+          line.textContent = logs[logIdx++];
+          bootLog.appendChild(line);
+        }
 
-        let pct = 0;
-        let logIdx = 0;
+        if (pct >= 100) {
+          clearInterval(bootTimer);
+          setTimeout(() => bootOverlay.classList.add("done"), 350);
+        }
+      }, 110);
 
-        bootTimer = setInterval(() => {
-          pct += 5;
-          if (pct > 100) pct = 100;
-          progFill.style.width = pct + "%";
-          progPct.textContent = pct + "%";
-          stCpu.textContent = (40 + Math.floor(Math.random() * 25)) + "%";
+      // 2. NORMAL DRAGGABLE POPUP (NO BOOT ANIMATION ON TAP)
+      const btn = document.getElementById("alpha-net-btn");
+      const pop = document.getElementById("alpha-net-pop");
+      const dragHandle = document.getElementById("alpha-drag-handle");
+      const closeBtn = document.getElementById("alpha-close-btn");
+      const viewWelcome = document.getElementById("view-welcome");
+      const viewResult = document.getElementById("view-result");
 
-          if (pct >= 10) document.getElementById("sc-1").classList.add("active");
-          if (pct >= 35) { document.getElementById("sc-2").classList.add("active"); progLabel.textContent = "LOADING MODULES"; }
-          if (pct >= 65) { document.getElementById("sc-3").classList.add("active"); progLabel.textContent = "VERIFYING SYSTEM"; }
-          if (pct >= 95) { document.getElementById("sc-4").classList.add("active"); progLabel.textContent = "SYSTEM READY"; }
-
-          if (logIdx < logs.length && pct >= (logIdx + 1) * 16) {
-            const line = document.createElement("div");
-            line.className = logIdx === logs.length - 1 ? "ok" : "";
-            line.textContent = logs[logIdx++];
-            bootLog.appendChild(line);
-          }
-
-          if (pct >= 100) {
-            clearInterval(bootTimer);
-            setTimeout(() => showView(viewWelcome), 350);
-          }
-        }, 120);
-      }
-
-      // Open Popup -> HIDE floating icon
       function openPopup() {
         btn.classList.add("hide-icon");
-        pop.style.left = "50%";
-        pop.style.top = "50%";
-        pop.style.transform = "translate(-50%, -50%)";
+        viewWelcome.classList.remove("an-hidden");
+        viewResult.classList.add("an-hidden");
         pop.classList.add("show");
-        startBootAnimation();
       }
 
-      // Close Popup -> SHOW floating icon back
       function closePopup() {
-        clearInterval(bootTimer);
         pop.classList.remove("show");
         btn.classList.remove("hide-icon");
       }
@@ -500,7 +493,10 @@
           .catch(() => {
             document.getElementById("an-ping").textContent = "N/A";
           })
-          .finally(() => showView(viewResult));
+          .finally(() => {
+            viewWelcome.classList.add("an-hidden");
+            viewResult.classList.remove("an-hidden");
+          });
       }
 
       document.getElementById("an-analyze-btn").addEventListener("click", runAnalysis);
