@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Try Popup - Test Page</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #07070b;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .box {
+      background: rgba(20, 20, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px 22px;
+      max-width: 380px;
+      width: 100%;
+    }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+    .hint {
+      margin-top: 16px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #00e5a0;
+      background: rgba(0, 229, 160, 0.12);
+      border: 1px solid rgba(0, 229, 160, 0.3);
+      padding: 6px 12px;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h1>Try Popup Test Site</h1>
+    <p>Ye ek dummy website hai taaki hum apna floating network pop-up tool bina Winvolt ko chhede test kar sakein.</p>
+    <div class="hint">Neeche right side ⚡ button dabaa →</div>
+  </div>
+
+  <!-- ALPHA FLOATING NETWORK WIDGET START -->
+  <style>
+    #alpha-net-btn {
+      position: fixed; right: 16px; bottom: 24px; z-index: 9998;
+      width: 50px; height: 50px; border-radius: 50%;
+      background: linear-gradient(135deg, #ff2e4c, #ff7b00);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; font-weight: 900; font-size: 18px;
+      box-shadow: 0 8px 24px rgba(255,46,76,0.45);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    #alpha-net-btn:active { transform: scale(0.92); }
+    #alpha-net-pop {
+      position: fixed; right: 16px; bottom: 86px; z-index: 9999;
+      width: 260px; background: rgba(12, 12, 18, 0.94);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px; padding: 14px; color: #f8fafc;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+      display: none;
+      text-align: left;
+    }
+    #alpha-net-pop.show { display: block; animation: alphaPop .2s ease; }
+    @keyframes alphaPop {
+      from { opacity: 0; transform: translateY(10px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .an-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 12px; font-weight: 800; letter-spacing: .6px;
+    }
+    .an-row {
+      display: flex; justify-content: space-between; padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+    }
+    .an-row:last-child { border-bottom: none; }
+    .an-lbl { color: #94a3b8; }
+    .an-val { font-weight: 700; color: #00e5a0; }
+  </style>
+
+  <button id="alpha-net-btn" title="Network Info">⚡</button>
+  <div id="alpha-net-pop">
+    <div class="an-head">
+      <span>LIVE STATUS</span>
+      <span id="an-dot" style="color:#00e5a0;">● ONLINE</span>
+    </div>
+    <div class="an-row"><span class="an-lbl">Ping</span><span class="an-val" id="an-ping">-- ms</span></div>
+    <div class="an-row"><span class="an-lbl">Network</span><span class="an-val" id="an-type">Checking...</span></div>
+    <div class="an-row"><span class="an-lbl">Speed</span><span class="an-val" id="an-speed">-- Mbps</span></div>
+    <div class="an-row"><span class="an-lbl">Status</span><span class="an-val" id="an-status">Online</span></div>
+  </div>
+
+  <script>
+    (function() {
+      const btn = document.getElementById("alpha-net-btn");
+      const pop = document.getElementById("alpha-net-pop");
+      const pingEl = document.getElementById("an-ping");
+      const typeEl = document.getElementById("an-type");
+      const speedEl = document.getElementById("an-speed");
+      const statusEl = document.getElementById("an-status");
+      const dotEl = document.getElementById("an-dot");
+
+      function updateNetInfo() {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const online = navigator.onLine;
+        statusEl.textContent = online ? "Online" : "Offline";
+        statusEl.style.color = online ? "#00e5a0" : "#ff2e4c";
+        dotEl.textContent = online ? "● ONLINE" : "● OFFLINE";
+        dotEl.style.color = online ? "#00e5a0" : "#ff2e4c";
+
+        if (conn) {
+          typeEl.textContent = (conn.effectiveType || "Unknown").toUpperCase();
+          speedEl.textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
+        } else {
+          typeEl.textContent = "Standard";
+          speedEl.textContent = "N/A";
+        }
+
+        const start = performance.now();
+        fetch(location.href, { method: "HEAD", cache: "no-store" })
+          .then(() => {
+            pingEl.textContent = Math.round(performance.now() - start) + " ms";
+          })
+          .catch(() => {
+            pingEl.textContent = "N/A";
+          });
+      }
+
+      btn.addEventListener("click", () => {
+        pop.classList.toggle("show");
+        if (pop.classList.contains("show")) updateNetInfo();
+      });
+    })();
+  </script>
+  <!-- ALPHA FLOATING NETWORK WIDGET END -->
+
+</body>
+</html>
