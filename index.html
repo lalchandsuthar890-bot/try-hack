@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Try Popup - Test Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Try Popup - Draggable Network Widget</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -16,6 +16,7 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
+      overflow-x: hidden;
     }
     .box {
       background: rgba(20, 20, 30, 0.8);
@@ -44,106 +45,286 @@
 
   <div class="box">
     <h1>Try Popup Test Site</h1>
-    <p>Ye ek dummy website hai taaki hum apna floating network pop-up tool bina Winvolt ko chhede test kar sakein.</p>
-    <div class="hint">Neeche right side ⚡ button dabaa →</div>
+    <p>Ab ⚡ button ko hold karke kahin bhi move kar sakte ho. Click karke <b>Analyze Network</b> try karo!</p>
+    <div class="hint">Hold to drag • Tap to open ⚡</div>
   </div>
 
-  <!-- ALPHA FLOATING NETWORK WIDGET START -->
+  <!-- ALPHA DRAGGABLE NETWORK WIDGET START -->
   <style>
     #alpha-net-btn {
-      position: fixed; right: 16px; bottom: 24px; z-index: 9998;
-      width: 50px; height: 50px; border-radius: 50%;
+      position: fixed;
+      right: 18px;
+      bottom: 28px;
+      z-index: 9998;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
       background: linear-gradient(135deg, #ff2e4c, #ff7b00);
-      border: 1px solid rgba(255,255,255,0.28);
-      color: #fff; font-weight: 900; font-size: 18px;
-      box-shadow: 0 8px 24px rgba(255,46,76,0.45);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.15s ease;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 10px 26px rgba(255, 46, 76, 0.45);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
     }
-    #alpha-net-btn:active { transform: scale(0.92); }
+    #alpha-net-btn:active { cursor: grabbing; transform: scale(0.94); }
+
     #alpha-net-pop {
-      position: fixed; right: 16px; bottom: 86px; z-index: 9999;
-      width: 260px; background: rgba(12, 12, 18, 0.94);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 18px; padding: 14px; color: #f8fafc;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      background: rgba(12, 12, 18, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 16px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
       display: none;
       text-align: left;
     }
-    #alpha-net-pop.show { display: block; animation: alphaPop .2s ease; }
-    @keyframes alphaPop {
-      from { opacity: 0; transform: translateY(10px) scale(.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    #alpha-net-pop.show { display: block; animation: alphaFade .18s ease; }
+    @keyframes alphaFade {
+      from { opacity: 0; scale: 0.95; }
+      to { opacity: 1; scale: 1; }
     }
-    .an-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; font-size: 12px; font-weight: 800; letter-spacing: .6px;
+
+    .an-drag-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
     }
+    .an-drag-bar:active { cursor: grabbing; }
+    .an-title { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: #ff7b00; }
+    .an-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #f8fafc;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .an-welcome { text-align: center; padding: 8px 0 4px; }
+    .an-welcome h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .an-welcome p { font-size: 12px; color: #94a3b8; line-height: 1.45; margin-bottom: 14px; }
+
+    .an-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #051610;
+      background: linear-gradient(135deg, #00e5a0, #059669);
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 229, 160, 0.28);
+    }
+    .an-btn:active { transform: scale(0.97); }
+    .an-btn.secondary {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    .an-loader {
+      text-align: center;
+      padding: 18px 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .an-spin {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #00e5a0;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .an-row {
-      display: flex; justify-content: space-between; padding: 7px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
     }
-    .an-row:last-child { border-bottom: none; }
+    .an-row:last-of-type { border-bottom: none; }
     .an-lbl { color: #94a3b8; }
-    .an-val { font-weight: 700; color: #00e5a0; }
+    .an-val { font-weight: 800; color: #00e5a0; }
+    .an-hidden { display: none; }
   </style>
 
-  <button id="alpha-net-btn" title="Network Info">⚡</button>
+  <button id="alpha-net-btn" title="Hold to drag, Tap to open">⚡</button>
+
   <div id="alpha-net-pop">
-    <div class="an-head">
-      <span>LIVE STATUS</span>
-      <span id="an-dot" style="color:#00e5a0;">● ONLINE</span>
+    <div class="an-drag-bar" id="alpha-drag-handle">
+      <span class="an-title">⋮⋮ TRY POPUP</span>
+      <button class="an-close" id="alpha-close-btn">×</button>
     </div>
-    <div class="an-row"><span class="an-lbl">Ping</span><span class="an-val" id="an-ping">-- ms</span></div>
-    <div class="an-row"><span class="an-lbl">Network</span><span class="an-val" id="an-type">Checking...</span></div>
-    <div class="an-row"><span class="an-lbl">Speed</span><span class="an-val" id="an-speed">-- Mbps</span></div>
-    <div class="an-row"><span class="an-lbl">Status</span><span class="an-val" id="an-status">Online</span></div>
+
+    <!-- Step 1: Welcome View -->
+    <div id="an-step-welcome" class="an-welcome">
+      <h3>Welcome to Try Popup</h3>
+      <p>Apne current internet connection, speed aur ping check karne ke liye niche <b>Analyze</b> par click karo.</p>
+      <button class="an-btn" id="an-analyze-btn">Analyze Network</button>
+    </div>
+
+    <!-- Step 2: Scanning Loader -->
+    <div id="an-step-loading" class="an-loader an-hidden">
+      <div class="an-spin"></div>
+      Analyzing your network...
+    </div>
+
+    <!-- Step 3: Results View -->
+    <div id="an-step-result" class="an-hidden">
+      <div class="an-row"><span class="an-lbl">Status</span><span class="an-val" id="an-status">Online</span></div>
+      <div class="an-row"><span class="an-lbl">Network</span><span class="an-val" id="an-type">--</span></div>
+      <div class="an-row"><span class="an-lbl">Ping</span><span class="an-val" id="an-ping">-- ms</span></div>
+      <div class="an-row"><span class="an-lbl">Speed</span><span class="an-val" id="an-speed">-- Mbps</span></div>
+      <button class="an-btn secondary" id="an-reanalyze-btn">Re-Analyze</button>
+    </div>
   </div>
 
   <script>
     (function() {
       const btn = document.getElementById("alpha-net-btn");
       const pop = document.getElementById("alpha-net-pop");
-      const pingEl = document.getElementById("an-ping");
-      const typeEl = document.getElementById("an-type");
-      const speedEl = document.getElementById("an-speed");
-      const statusEl = document.getElementById("an-status");
-      const dotEl = document.getElementById("an-dot");
+      const dragHandle = document.getElementById("alpha-drag-handle");
+      const closeBtn = document.getElementById("alpha-close-btn");
 
-      function updateNetInfo() {
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        const online = navigator.onLine;
-        statusEl.textContent = online ? "Online" : "Offline";
-        statusEl.style.color = online ? "#00e5a0" : "#ff2e4c";
-        dotEl.textContent = online ? "● ONLINE" : "● OFFLINE";
-        dotEl.style.color = online ? "#00e5a0" : "#ff2e4c";
+      const stepWelcome = document.getElementById("an-step-welcome");
+      const stepLoading = document.getElementById("an-step-loading");
+      const stepResult = document.getElementById("an-step-result");
 
-        if (conn) {
-          typeEl.textContent = (conn.effectiveType || "Unknown").toUpperCase();
-          speedEl.textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
-        } else {
-          typeEl.textContent = "Standard";
-          speedEl.textContent = "N/A";
-        }
+      const analyzeBtn = document.getElementById("an-analyze-btn");
+      const reanalyzeBtn = document.getElementById("an-reanalyze-btn");
 
-        const start = performance.now();
-        fetch(location.href, { method: "HEAD", cache: "no-store" })
-          .then(() => {
-            pingEl.textContent = Math.round(performance.now() - start) + " ms";
-          })
-          .catch(() => {
-            pingEl.textContent = "N/A";
-          });
+      function showStep(step) {
+        stepWelcome.classList.add("an-hidden");
+        stepLoading.classList.add("an-hidden");
+        stepResult.classList.add("an-hidden");
+        step.classList.remove("an-hidden");
       }
 
-      btn.addEventListener("click", () => {
-        pop.classList.toggle("show");
-        if (pop.classList.contains("show")) updateNetInfo();
+      // Reusable drag helper for both Button and Pop-up
+      function makeDraggable(target, handle, onTap) {
+        let isDragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.target === closeBtn) return;
+          isDragging = true;
+          moved = false;
+          const rect = target.getBoundingClientRect();
+          target.style.left = rect.left + "px";
+          target.style.top = rect.top + "px";
+          target.style.right = "auto";
+          target.style.bottom = "auto";
+          target.style.transform = "none";
+
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          handle.setPointerCapture(e.pointerId);
+        });
+
+        handle.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+
+          const maxX = window.innerWidth - target.offsetWidth - 6;
+          const maxY = window.innerHeight - target.offsetHeight - 6;
+          target.style.left = Math.max(6, Math.min(origLeft + dx, maxX)) + "px";
+          target.style.top = Math.max(6, Math.min(origTop + dy, maxY)) + "px";
+        });
+
+        handle.addEventListener("pointerup", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          handle.releasePointerCapture(e.pointerId);
+          if (!moved && typeof onTap === "function") onTap();
+        });
+      }
+
+      // Button: Hold to drag, Tap to open Welcome popup
+      makeDraggable(btn, btn, () => {
+        const isOpen = pop.classList.toggle("show");
+        if (isOpen) showStep(stepWelcome);
       });
+
+      // Popup: Hold top bar to drag anywhere
+      makeDraggable(pop, dragHandle);
+
+      closeBtn.addEventListener("click", () => pop.classList.remove("show"));
+
+      function runAnalysis() {
+        showStep(stepLoading);
+
+        setTimeout(() => {
+          const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          const online = navigator.onLine;
+          const statusEl = document.getElementById("an-status");
+          statusEl.textContent = online ? "Online" : "Offline";
+          statusEl.style.color = online ? "#00e5a0" : "#ff2e4c";
+
+          if (conn) {
+            document.getElementById("an-type").textContent = (conn.effectiveType || "Unknown").toUpperCase();
+            document.getElementById("an-speed").textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
+          } else {
+            document.getElementById("an-type").textContent = "Standard";
+            document.getElementById("an-speed").textContent = "N/A";
+          }
+
+          const start = performance.now();
+          fetch(location.href, { method: "HEAD", cache: "no-store" })
+            .then(() => {
+              document.getElementById("an-ping").textContent = Math.round(performance.now() - start) + " ms";
+            })
+            .catch(() => {
+              document.getElementById("an-ping").textContent = "N/A";
+            })
+            .finally(() => {
+              showStep(stepResult);
+            });
+        }, 700);
+      }
+
+      analyzeBtn.addEventListener("click", runAnalysis);
+      reanalyzeBtn.addEventListener("click", runAnalysis);
     })();
   </script>
-  <!-- ALPHA FLOATING NETWORK WIDGET END -->
+  <!-- ALPHA DRAGGABLE NETWORK WIDGET END -->
 
 </body>
 </html>
