@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Alpha Live App</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #07070b;
+      background: #050507;
+      color: #f8fafc;
     }
 
     /* Fullscreen Locked Target Site */
@@ -20,126 +21,235 @@
       width: 100%;
       height: 100%;
       border: none;
-      background: #07070b;
+      background: #050507;
       z-index: 1;
     }
 
-    /* ALPHA DRAGGABLE NETWORK WIDGET */
+    /* DRAGGABLE FLOATING LOGO BUTTON */
     #alpha-net-btn {
       position: fixed;
       right: 18px;
       bottom: 28px;
       z-index: 9998;
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ff2e4c, #ff7b00);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-weight: 900;
-      font-size: 20px;
-      box-shadow: 0 10px 26px rgba(255, 46, 76, 0.45);
+      background: #09090d;
+      border: 2px solid #f5b942;
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.45), 0 10px 24px rgba(0, 0, 0, 0.7);
       cursor: grab;
+      overflow: hidden;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: none;
       user-select: none;
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    #alpha-net-btn:active { cursor: grabbing; transform: scale(0.94); }
+    #alpha-net-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    #alpha-net-btn:active { cursor: grabbing; transform: scale(0.92); }
+    #alpha-net-btn.hide-icon { display: none !important; }
 
+    /* SECURE BOOT POPUP PANEL */
     #alpha-net-pop {
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 9999;
-      width: 280px;
+      width: 315px;
       max-width: calc(100vw - 24px);
-      background: rgba(12, 12, 18, 0.95);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
-      padding: 16px;
+      background: rgba(8, 8, 10, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(245, 185, 66, 0.55);
+      border-radius: 18px;
+      padding: 14px;
       color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 0 40px rgba(245, 185, 66, 0.16), 0 24px 60px rgba(0, 0, 0, 0.88);
       display: none;
       text-align: left;
     }
-    #alpha-net-pop.show { display: block; animation: alphaFade .18s ease; }
-    @keyframes alphaFade {
-      from { opacity: 0; scale: 0.95; }
-      to { opacity: 1; scale: 1; }
+    #alpha-net-pop.show {
+      display: block;
+      animation: popExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popExpand {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
 
+    /* Top Drag Bar */
     .an-drag-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
       cursor: grab;
       touch-action: none;
       user-select: none;
     }
-    .an-title { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: #ff7b00; }
+    .an-drag-bar:active { cursor: grabbing; }
+    .an-title { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #f5b942; }
     .an-close {
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: #f8fafc;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      color: #f5b942;
       width: 24px;
       height: 24px;
       border-radius: 50%;
       font-size: 14px;
+      line-height: 1;
       cursor: pointer;
     }
 
-    .an-welcome { text-align: center; padding: 6px 0 4px; }
-    .an-welcome h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .an-welcome p { font-size: 12px; color: #94a3b8; line-height: 1.45; margin-bottom: 14px; }
+    /* BOOT PROTOCOL HEADER & RING (Like Video) */
+    .boot-logo-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boot-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #f5b942;
+      border-right-color: #f5b942;
+      animation: spinRing 1.4s linear infinite;
+    }
+    .boot-ring-2 {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(245, 185, 66, 0.5);
+      animation: spinRing 3s linear infinite reverse;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .boot-logo-img {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(245, 185, 66, 0.7);
+    }
 
+    .boot-h { text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; color: #f5b942; }
+    .boot-sub { text-align: center; font-size: 9.5px; color: #94a3b8; letter-spacing: 1px; margin: 2px 0 10px; }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .s-box {
+      border: 1px solid rgba(245, 185, 66, 0.25);
+      background: rgba(245, 185, 66, 0.05);
+      border-radius: 6px;
+      padding: 5px 2px;
+      text-align: center;
+    }
+    .s-box span { display: block; font-size: 7.5px; color: #94a3b8; }
+    .s-box b { font-size: 10px; color: #f5b942; }
+
+    .terminal {
+      background: #040406;
+      border: 1px solid rgba(245, 185, 66, 0.28);
+      border-radius: 8px;
+      padding: 8px;
+      height: 92px;
+      overflow: hidden;
+      font-size: 9.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .terminal .ok { color: #f5b942; }
+
+    .prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #f5b942;
+      margin-bottom: 4px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b45309, #f5b942);
+      transition: width 0.15s linear;
+    }
+
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .st-chip {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 8px;
+      color: #64748b;
+    }
+    .st-chip.active {
+      border-color: #f5b942;
+      color: #f5b942;
+      background: rgba(245, 185, 66, 0.12);
+    }
+
+    /* MAIN PANEL AFTER BOOT */
     .an-btn {
       width: 100%;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #051610;
-      background: linear-gradient(135deg, #00e5a0, #059669);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #09090d;
+      background: linear-gradient(135deg, #f5b942, #d97706);
       cursor: pointer;
+      margin-top: 8px;
     }
     .an-btn.secondary {
-      margin-top: 10px;
       background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f5b942;
+      border: 1px solid rgba(245, 185, 66, 0.35);
     }
-
-    .an-loader { text-align: center; padding: 18px 0; font-size: 12px; color: #94a3b8; }
-    .an-spin {
-      width: 28px; height: 28px;
-      border: 3px solid rgba(255, 255, 255, 0.12);
-      border-top-color: #00e5a0;
-      border-radius: 50%;
-      margin: 0 auto 10px;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
     .an-row {
       display: flex;
       justify-content: space-between;
       padding: 7px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .an-row:last-of-type { border-bottom: none; }
     .an-lbl { color: #94a3b8; }
-    .an-val { font-weight: 800; color: #00e5a0; }
-    .an-hidden { display: none; }
+    .an-val { font-weight: 800; color: #f5b942; }
+    .an-hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -147,57 +257,182 @@
   <!-- Direct Locked Website -->
   <iframe id="site-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
 
-  <!-- Floating Draggable Button -->
-  <button id="alpha-net-btn" title="Hold to drag, Tap to open">⚡</button>
+  <!-- Floating Draggable Icon (Hides when popup opens) -->
+  <button id="alpha-net-btn" title="Hold to drag, Tap to open">
+    <img id="btn-logo-img" alt="Logo" />
+  </button>
 
-  <!-- Draggable Pop-Up -->
+  <!-- Expanding Boot Popup -->
   <div id="alpha-net-pop">
     <div class="an-drag-bar" id="alpha-drag-handle">
-      <span class="an-title">⋮⋮ TRY POPUP</span>
+      <span class="an-title">● SECURE BOOT PROTOCOL</span>
       <button class="an-close" id="alpha-close-btn">×</button>
     </div>
 
-    <div id="an-step-welcome" class="an-welcome">
-      <h3>Welcome to Try Popup</h3>
-      <p>Apne network, speed aur ping ko check karne ke liye <b>Analyze</b> par click karo.</p>
-      <button class="an-btn" id="an-analyze-btn">Analyze Network</button>
+    <!-- STEP 1: VIDEO-STYLE BOOT ANIMATION -->
+    <div id="view-boot">
+      <div class="boot-logo-wrap">
+        <div class="boot-ring"></div>
+        <div class="boot-ring-2"></div>
+        <img id="boot-logo-img" class="boot-logo-img" alt="Logo" />
+      </div>
+      <div class="boot-h">ALPHA PANEL 2.0</div>
+      <div class="boot-sub">INITIALIZING SECURE INTERFACE</div>
+
+      <div class="stat-strip">
+        <div class="s-box"><span>CPU</span><b id="st-cpu">48%</b></div>
+        <div class="s-box"><span>THREADS</span><b>12</b></div>
+        <div class="s-box"><span>SIGNAL</span><b>LOCK</b></div>
+        <div class="s-box"><span>CORE</span><b>BOOT</b></div>
+      </div>
+
+      <div class="terminal" id="boot-log"></div>
+
+      <div class="prog-head">
+        <span id="prog-label">INITIALIZING CORE</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+      <div class="steps-row">
+        <div class="st-chip" id="sc-1">01<br>SYS</div>
+        <div class="st-chip" id="sc-2">02<br>CORE</div>
+        <div class="st-chip" id="sc-3">03<br>VRFY</div>
+        <div class="st-chip" id="sc-4">04<br>RDY</div>
+      </div>
     </div>
 
-    <div id="an-step-loading" class="an-loader an-hidden">
-      <div class="an-spin"></div>
-      Analyzing your network...
+    <!-- STEP 2: WELCOME & ANALYZE -->
+    <div id="view-welcome" class="an-hidden" style="text-align:center;">
+      <div class="boot-logo-wrap" style="width:68px;height:68px;">
+        <div class="boot-ring"></div>
+        <img id="wel-logo-img" class="boot-logo-img" style="width:52px;height:52px;" alt="Logo" />
+      </div>
+      <div class="boot-h" style="margin-bottom:4px;">SYSTEM READY</div>
+      <p style="font-size:11.5px;color:#94a3b8;line-height:1.45;margin-bottom:10px;">
+        Apna network status, ping aur speed check karne ke liye <b>Analyze Network</b> par click karo.
+      </p>
+      <button class="an-btn" id="an-analyze-btn">ANALYZE NETWORK</button>
     </div>
 
-    <div id="an-step-result" class="an-hidden">
-      <div class="an-row"><span class="an-lbl">Status</span><span class="an-val" id="an-status">Online</span></div>
-      <div class="an-row"><span class="an-lbl">Network</span><span class="an-val" id="an-type">--</span></div>
-      <div class="an-row"><span class="an-lbl">Ping</span><span class="an-val" id="an-ping">-- ms</span></div>
-      <div class="an-row"><span class="an-lbl">Speed</span><span class="an-val" id="an-speed">-- Mbps</span></div>
-      <button class="an-btn secondary" id="an-reanalyze-btn">Re-Analyze</button>
+    <!-- STEP 3: NETWORK RESULT -->
+    <div id="view-result" class="an-hidden">
+      <div class="an-row"><span class="an-lbl">STATUS</span><span class="an-val" id="an-status">ONLINE</span></div>
+      <div class="an-row"><span class="an-lbl">NETWORK</span><span class="an-val" id="an-type">--</span></div>
+      <div class="an-row"><span class="an-lbl">PING</span><span class="an-val" id="an-ping">-- ms</span></div>
+      <div class="an-row"><span class="an-lbl">SPEED</span><span class="an-val" id="an-speed">-- Mbps</span></div>
+      <button class="an-btn secondary" id="an-reanalyze-btn">RE-ANALYZE</button>
     </div>
   </div>
 
   <script>
-    (function() {
-      const TARGET_SITE = "https://abhinav-army.lovable.app/";
+    /* =====================================================================
+     *  ██████╗  TARGET WEBSITE LINK (YAHAN SE WEBSITE CHANGE HOGI)
+     *  Niche TARGET_SITE ke andar apna Lovable / Netlify link daal do.
+     * ===================================================================== */
+    const TARGET_SITE = "https://abhinav-army.lovable.app/";
 
+    /* =====================================================================
+     *  ██████╗  POPUP LOGO LINK (YAHAN SE LOGO CHANGE HOGA)
+     *  Repo mein 'logo.jpg' upload kar do YA niche direct image link daal do.
+     * ===================================================================== */
+    const LOGO_URL = "logo.jpg";
+
+    (function() {
+      // Set Target Website & Logo everywhere
       document.getElementById("site-frame").src = TARGET_SITE;
+      document.getElementById("btn-logo-img").src = LOGO_URL;
+      document.getElementById("boot-logo-img").src = LOGO_URL;
+      document.getElementById("wel-logo-img").src = LOGO_URL;
 
       const btn = document.getElementById("alpha-net-btn");
       const pop = document.getElementById("alpha-net-pop");
       const dragHandle = document.getElementById("alpha-drag-handle");
       const closeBtn = document.getElementById("alpha-close-btn");
 
-      const stepWelcome = document.getElementById("an-step-welcome");
-      const stepLoading = document.getElementById("an-step-loading");
-      const stepResult = document.getElementById("an-step-result");
+      const viewBoot = document.getElementById("view-boot");
+      const viewWelcome = document.getElementById("view-welcome");
+      const viewResult = document.getElementById("view-result");
 
-      function showStep(step) {
-        stepWelcome.classList.add("an-hidden");
-        stepLoading.classList.add("an-hidden");
-        stepResult.classList.add("an-hidden");
-        step.classList.remove("an-hidden");
+      const bootLog = document.getElementById("boot-log");
+      const progFill = document.getElementById("prog-fill");
+      const progPct = document.getElementById("prog-pct");
+      const progLabel = document.getElementById("prog-label");
+      const stCpu = document.getElementById("st-cpu");
+
+      let bootTimer = null;
+
+      function showView(v) {
+        viewBoot.classList.add("an-hidden");
+        viewWelcome.classList.add("an-hidden");
+        viewResult.classList.add("an-hidden");
+        v.classList.remove("an-hidden");
       }
+
+      function startBootAnimation() {
+        clearInterval(bootTimer);
+        showView(viewBoot);
+        bootLog.innerHTML = "";
+        progFill.style.width = "0%";
+        progPct.textContent = "0%";
+        ["sc-1","sc-2","sc-3","sc-4"].forEach(id => document.getElementById(id).classList.remove("active"));
+
+        const logs = [
+          "> Initializing secure kernel...",
+          "> Loading ALPHA PANEL 2.0 modules...",
+          "> Synchronizing encrypted core...",
+          "> Verifying system integrity...",
+          "> Establishing live signal...",
+          "> ALPHA PANEL 2.0 // READY"
+        ];
+
+        let pct = 0;
+        let logIdx = 0;
+
+        bootTimer = setInterval(() => {
+          pct += 5;
+          if (pct > 100) pct = 100;
+          progFill.style.width = pct + "%";
+          progPct.textContent = pct + "%";
+          stCpu.textContent = (40 + Math.floor(Math.random() * 25)) + "%";
+
+          if (pct >= 10) document.getElementById("sc-1").classList.add("active");
+          if (pct >= 35) { document.getElementById("sc-2").classList.add("active"); progLabel.textContent = "LOADING MODULES"; }
+          if (pct >= 65) { document.getElementById("sc-3").classList.add("active"); progLabel.textContent = "VERIFYING SYSTEM"; }
+          if (pct >= 95) { document.getElementById("sc-4").classList.add("active"); progLabel.textContent = "SYSTEM READY"; }
+
+          if (logIdx < logs.length && pct >= (logIdx + 1) * 16) {
+            const line = document.createElement("div");
+            line.className = logIdx === logs.length - 1 ? "ok" : "";
+            line.textContent = logs[logIdx++];
+            bootLog.appendChild(line);
+          }
+
+          if (pct >= 100) {
+            clearInterval(bootTimer);
+            setTimeout(() => showView(viewWelcome), 350);
+          }
+        }, 120);
+      }
+
+      // Open Popup -> HIDE floating icon
+      function openPopup() {
+        btn.classList.add("hide-icon");
+        pop.style.left = "50%";
+        pop.style.top = "50%";
+        pop.style.transform = "translate(-50%, -50%)";
+        pop.classList.add("show");
+        startBootAnimation();
+      }
+
+      // Close Popup -> SHOW floating icon back
+      function closePopup() {
+        clearInterval(bootTimer);
+        pop.classList.remove("show");
+        btn.classList.remove("hide-icon");
+      }
+
+      closeBtn.addEventListener("click", closePopup);
 
       function makeDraggable(target, handle, onTap) {
         let isDragging = false, moved = false;
@@ -239,40 +474,33 @@
         });
       }
 
-      makeDraggable(btn, btn, () => {
-        const isOpen = pop.classList.toggle("show");
-        if (isOpen) showStep(stepWelcome);
-      });
+      makeDraggable(btn, btn, openPopup);
       makeDraggable(pop, dragHandle);
-      closeBtn.addEventListener("click", () => pop.classList.remove("show"));
 
       function runAnalysis() {
-        showStep(stepLoading);
-        setTimeout(() => {
-          const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-          const online = navigator.onLine;
-          const statusEl = document.getElementById("an-status");
-          statusEl.textContent = online ? "Online" : "Offline";
-          statusEl.style.color = online ? "#00e5a0" : "#ff2e4c";
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const online = navigator.onLine;
+        const statusEl = document.getElementById("an-status");
+        statusEl.textContent = online ? "ONLINE" : "OFFLINE";
+        statusEl.style.color = online ? "#f5b942" : "#ff2e4c";
 
-          if (conn) {
-            document.getElementById("an-type").textContent = (conn.effectiveType || "Unknown").toUpperCase();
-            document.getElementById("an-speed").textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
-          } else {
-            document.getElementById("an-type").textContent = "Standard";
-            document.getElementById("an-speed").textContent = "N/A";
-          }
+        if (conn) {
+          document.getElementById("an-type").textContent = (conn.effectiveType || "Unknown").toUpperCase();
+          document.getElementById("an-speed").textContent = conn.downlink ? conn.downlink + " Mbps" : "N/A";
+        } else {
+          document.getElementById("an-type").textContent = "Standard";
+          document.getElementById("an-speed").textContent = "N/A";
+        }
 
-          const start = performance.now();
-          fetch(location.href, { method: "HEAD", cache: "no-store" })
-            .then(() => {
-              document.getElementById("an-ping").textContent = Math.round(performance.now() - start) + " ms";
-            })
-            .catch(() => {
-              document.getElementById("an-ping").textContent = "N/A";
-            })
-            .finally(() => showStep(stepResult));
-        }, 700);
+        const start = performance.now();
+        fetch(location.href, { method: "HEAD", cache: "no-store" })
+          .then(() => {
+            document.getElementById("an-ping").textContent = Math.round(performance.now() - start) + " ms";
+          })
+          .catch(() => {
+            document.getElementById("an-ping").textContent = "N/A";
+          })
+          .finally(() => showView(viewResult));
       }
 
       document.getElementById("an-analyze-btn").addEventListener("click", runAnalysis);
