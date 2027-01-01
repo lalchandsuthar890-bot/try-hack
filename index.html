@@ -3,54 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Try Popup - Draggable Network Widget</title>
+  <title>Alpha Live App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #07070b;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      overflow-x: hidden;
-    }
-    .box {
-      background: rgba(20, 20, 30, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-      padding: 28px 22px;
-      max-width: 380px;
+    html, body {
       width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07070b;
     }
-    h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
-    p { font-size: 13px; color: #94a3b8; line-height: 1.5; }
-    .hint {
-      margin-top: 16px;
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #00e5a0;
-      background: rgba(0, 229, 160, 0.12);
-      border: 1px solid rgba(0, 229, 160, 0.3);
-      padding: 6px 12px;
-      border-radius: 99px;
+
+    /* Fullscreen Locked Target Site */
+    #site-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #07070b;
+      z-index: 1;
     }
-  </style>
-</head>
-<body>
 
-  <div class="box">
-    <h1>Try Popup Test Site</h1>
-    <p>Ab ⚡ button ko hold karke kahin bhi move kar sakte ho. Click karke <b>Analyze Network</b> try karo!</p>
-    <div class="hint">Hold to drag • Tap to open ⚡</div>
-  </div>
-
-  <!-- ALPHA DRAGGABLE NETWORK WIDGET START -->
-  <style>
+    /* ALPHA DRAGGABLE NETWORK WIDGET */
     #alpha-net-btn {
       position: fixed;
       right: 18px;
@@ -60,7 +34,7 @@
       height: 52px;
       border-radius: 50%;
       background: linear-gradient(135deg, #ff2e4c, #ff7b00);
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
       color: #fff;
       font-weight: 900;
       font-size: 20px;
@@ -82,7 +56,7 @@
       z-index: 9999;
       width: 280px;
       max-width: calc(100vw - 24px);
-      background: rgba(12, 12, 18, 0.94);
+      background: rgba(12, 12, 18, 0.95);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -110,10 +84,9 @@
       touch-action: none;
       user-select: none;
     }
-    .an-drag-bar:active { cursor: grabbing; }
     .an-title { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: #ff7b00; }
     .an-close {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       border: none;
       color: #f8fafc;
       width: 24px;
@@ -121,12 +94,9 @@
       border-radius: 50%;
       font-size: 14px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .an-welcome { text-align: center; padding: 8px 0 4px; }
+    .an-welcome { text-align: center; padding: 6px 0 4px; }
     .an-welcome h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
     .an-welcome p { font-size: 12px; color: #94a3b8; line-height: 1.45; margin-bottom: 14px; }
 
@@ -140,26 +110,17 @@
       color: #051610;
       background: linear-gradient(135deg, #00e5a0, #059669);
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 229, 160, 0.28);
     }
-    .an-btn:active { transform: scale(0.97); }
     .an-btn.secondary {
-      margin-top: 12px;
+      margin-top: 10px;
       background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: none;
     }
 
-    .an-loader {
-      text-align: center;
-      padding: 18px 0;
-      font-size: 12px;
-      color: #94a3b8;
-    }
+    .an-loader { text-align: center; padding: 18px 0; font-size: 12px; color: #94a3b8; }
     .an-spin {
-      width: 28px;
-      height: 28px;
+      width: 28px; height: 28px;
       border: 3px solid rgba(255, 255, 255, 0.12);
       border-top-color: #00e5a0;
       border-radius: 50%;
@@ -180,29 +141,33 @@
     .an-val { font-weight: 800; color: #00e5a0; }
     .an-hidden { display: none; }
   </style>
+</head>
+<body>
 
+  <!-- Direct Locked Website -->
+  <iframe id="site-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+
+  <!-- Floating Draggable Button -->
   <button id="alpha-net-btn" title="Hold to drag, Tap to open">⚡</button>
 
+  <!-- Draggable Pop-Up -->
   <div id="alpha-net-pop">
     <div class="an-drag-bar" id="alpha-drag-handle">
       <span class="an-title">⋮⋮ TRY POPUP</span>
       <button class="an-close" id="alpha-close-btn">×</button>
     </div>
 
-    <!-- Step 1: Welcome View -->
     <div id="an-step-welcome" class="an-welcome">
       <h3>Welcome to Try Popup</h3>
-      <p>Apne current internet connection, speed aur ping check karne ke liye niche <b>Analyze</b> par click karo.</p>
+      <p>Apne network, speed aur ping ko check karne ke liye <b>Analyze</b> par click karo.</p>
       <button class="an-btn" id="an-analyze-btn">Analyze Network</button>
     </div>
 
-    <!-- Step 2: Scanning Loader -->
     <div id="an-step-loading" class="an-loader an-hidden">
       <div class="an-spin"></div>
       Analyzing your network...
     </div>
 
-    <!-- Step 3: Results View -->
     <div id="an-step-result" class="an-hidden">
       <div class="an-row"><span class="an-lbl">Status</span><span class="an-val" id="an-status">Online</span></div>
       <div class="an-row"><span class="an-lbl">Network</span><span class="an-val" id="an-type">--</span></div>
@@ -214,6 +179,10 @@
 
   <script>
     (function() {
+      const TARGET_SITE = "https://abhinav-army.lovable.app/";
+
+      document.getElementById("site-frame").src = TARGET_SITE;
+
       const btn = document.getElementById("alpha-net-btn");
       const pop = document.getElementById("alpha-net-pop");
       const dragHandle = document.getElementById("alpha-drag-handle");
@@ -223,9 +192,6 @@
       const stepLoading = document.getElementById("an-step-loading");
       const stepResult = document.getElementById("an-step-result");
 
-      const analyzeBtn = document.getElementById("an-analyze-btn");
-      const reanalyzeBtn = document.getElementById("an-reanalyze-btn");
-
       function showStep(step) {
         stepWelcome.classList.add("an-hidden");
         stepLoading.classList.add("an-hidden");
@@ -233,10 +199,8 @@
         step.classList.remove("an-hidden");
       }
 
-      // Reusable drag helper for both Button and Pop-up
       function makeDraggable(target, handle, onTap) {
-        let isDragging = false;
-        let moved = false;
+        let isDragging = false, moved = false;
         let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
         handle.addEventListener("pointerdown", (e) => {
@@ -249,7 +213,6 @@
           target.style.right = "auto";
           target.style.bottom = "auto";
           target.style.transform = "none";
-
           startX = e.clientX;
           startY = e.clientY;
           origLeft = rect.left;
@@ -262,7 +225,6 @@
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
           if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-
           const maxX = window.innerWidth - target.offsetWidth - 6;
           const maxY = window.innerHeight - target.offsetHeight - 6;
           target.style.left = Math.max(6, Math.min(origLeft + dx, maxX)) + "px";
@@ -277,20 +239,15 @@
         });
       }
 
-      // Button: Hold to drag, Tap to open Welcome popup
       makeDraggable(btn, btn, () => {
         const isOpen = pop.classList.toggle("show");
         if (isOpen) showStep(stepWelcome);
       });
-
-      // Popup: Hold top bar to drag anywhere
       makeDraggable(pop, dragHandle);
-
       closeBtn.addEventListener("click", () => pop.classList.remove("show"));
 
       function runAnalysis() {
         showStep(stepLoading);
-
         setTimeout(() => {
           const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
           const online = navigator.onLine;
@@ -314,17 +271,13 @@
             .catch(() => {
               document.getElementById("an-ping").textContent = "N/A";
             })
-            .finally(() => {
-              showStep(stepResult);
-            });
+            .finally(() => showStep(stepResult));
         }, 700);
       }
 
-      analyzeBtn.addEventListener("click", runAnalysis);
-      reanalyzeBtn.addEventListener("click", runAnalysis);
+      document.getElementById("an-analyze-btn").addEventListener("click", runAnalysis);
+      document.getElementById("an-reanalyze-btn").addEventListener("click", runAnalysis);
     })();
   </script>
-  <!-- ALPHA DRAGGABLE NETWORK WIDGET END -->
-
 </body>
 </html>
